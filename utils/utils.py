@@ -7,7 +7,7 @@ from json import load, dump, JSONDecodeError
 
 import globals
 
-logger: Logger = getLogger("ClankerMod")
+logger: Logger = getLogger(globals.LOGGER_NAME)
 
 #Strings
 def limitString(msg: str, maxLength: int, end:str="...") -> list[str]:
@@ -72,38 +72,6 @@ def getFiles(folderPath: str, endWithFilter: str) -> list[str]:
 def hasDaysPassed(startTime: datetime, days: int = 1) -> bool:
     return datetime.now(UTC) >= startTime + timedelta(days=days)
 
-def loadImageFolder(folderPath: str) -> None:
-    for filename in os.listdir(folderPath):
-        filePath = os.path.join(folderPath, filename)
-        if not os.path.isfile(filePath):
-            continue
-
-        correctFormat = False
-        for ext in globals.IMG_EXTENSIONS:
-            if filename.endswith(ext):
-                correctFormat = True
-                break
-
-        if not correctFormat:
-            continue
-
-        try:
-            imageData = None
-            with open(filePath, "rb") as f:
-                imageData = f.read()
-
-            sha, emb = globals.calcImageHashFunc(imageData)
-            if globals.databaseManager.add(sha, emb):
-                logger.info(f"Image added to database: {filename}")
-
-                if not globals.configDict["Debug"]:#To prevent images being deleted and lost while in development.
-                    os.remove(filePath)
-                    logger.warning(f"Image deleted {filePath}")
-            else:
-                logger.warning(f"Failed to add {filename} to the database...")
-        except Exception as e:
-            logger.error(f"Failed to process image: {filename} | {e}")
-
 def dirCheck(path: str, create=True) -> bool:
     directory = Path(path)
 
@@ -114,3 +82,12 @@ def dirCheck(path: str, create=True) -> bool:
             directory.mkdir(parents=True, exist_ok=True)
             return True
         return False
+
+def clamp(value:int, minValue:int, maxValue:int):
+    return min(maxValue,  max(value, minValue))
+
+def strContains(value: str, wordList: list[str]) -> bool:
+    for word in wordList:
+        if word in value:
+            return True
+    return False

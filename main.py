@@ -1,3 +1,5 @@
+import globals
+
 import discord
 import asyncio
 
@@ -18,8 +20,6 @@ from twitchAPI.eventsub.websocket import EventSubWebsocket
 from twitchAPI.helper import first
 from twitchAPI.object.eventsub import StreamOnlineEvent
 
-import globals
-
 from managers.fingerprintDataManager import FingerprintDataManager
 from managers.pendingDataManager import PendingDataManager, Tables
 from managers.performanceManger import PerformanceManager
@@ -29,6 +29,7 @@ from utils.utils import *
 from utils.discordUtils import *
 from utils.loggingUtils import *
 from utils.clipEmbedUtils import initClip, getEmbedding
+from utils.toolSpecific import loadImageFolder
 
 from actionsViews import *
 
@@ -208,7 +209,8 @@ async def registerCommands() -> None:
     for file in commandFiles:
         with open(file, "r") as f:
             code = f.read()
-            exec(code) # TODO consider scanner? But pointless... As if someone throws code in here to comp u... Means ur're already comp.. so... ur fucked either way. rofl.
+            exec(code) 
+            # TODO consider scanner? But pointless... As if someone throws code in here to comp u... Means ur're already comp.. so... ur fucked either way. rofl.
             logger.info(f"Command loaded: {file}")
 
     guild = discord.Object(id=globals.SERVER_ID)
@@ -250,13 +252,21 @@ async def handleImagePost(message: discord.message, imageSHA256:str, imageEmb, i
     if globals.configDict["SaveImages"]:
         imageManager.saveImage(imageBytes, imageSHA256=imageSHA256)
 
+#Joke can be removed.
+async def sadClanker(message):
+    if await isBotMention(message) and strContains(message.content.lower(), globals.NEGATIVE_WORDS_LIST):
+        await message.channel.send(globals.BOO_TOMATO)
+
 #TODO Move the image processing to a thread queue. Hmm harder then i thought... SQL DB need to be configured to handle multi threading...
 # + Add to config max thread count.
 @client.event
 async def on_message(message):
     if message.author == client.user:
         return
-    
+
+    if globals.configDict["JokesMemes"]:
+        await sadClanker(message)
+
     for attachment in message.attachments:
         globals.hitTable["ImgScans"] += 1
         globals.perfManager.begin("Image Scan")
@@ -280,8 +290,7 @@ async def on_message(message):
         
         logger.info(f"Embedding search into database...")
         imageEmb = calcEmbedding(imageBytes)
-        dbSearchResult = databaseManager.search(imageEmb, 8)
-        for resultData in dbSearchResult:
+        for resultData in databaseManager.search(imageEmb, 8):
             embScoreResult = resultData["score"]
             sha256Result = resultData["sha256"]
 

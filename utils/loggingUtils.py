@@ -21,7 +21,7 @@ def initLogging():
 
     logBuffer.clear()
 
-    logger: Logger = logging.getLogger("ClankerMod")
+    logger: Logger = logging.getLogger(globals.LOGGER_NAME)
     logger.setLevel(logging.DEBUG)
     logger.propagate = False
 
@@ -35,10 +35,10 @@ def initLogging():
     Path("logs").parent.mkdir(parents=True, exist_ok=True)
     timeDateNow = datetime.now(UTC).strftime("%Y-%m-%d")
     fileHandler = TimedRotatingFileHandler(
-        f"logs/{timeDateNow}-clankerModLog.log",
+        f"logs/{timeDateNow}-{globals.LOGGER_NAME}Log.log",
         when = "midnight",
         interval = 1,
-        backupCount = globals.configDict["MonthLogsCleanup"]
+        backupCount = globals.configDict["MonthLogsCleanup"],
     )
     fileHandler.setFormatter(formatter)
 

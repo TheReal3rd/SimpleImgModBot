@@ -1,3 +1,6 @@
+# Declared before imports ***
+LOGGER_NAME: str = "ClankerMod"
+
 from enum import IntEnum, StrEnum
 from logging import Logger
 
@@ -31,6 +34,9 @@ IMG_EXTENSIONS: list[str] = [".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tiff", 
 
 CONFIG_PATH: str = "config.json"
 IMAGE_PATH: str = "working_images/"
+
+NEGATIVE_WORDS_LIST = ["bad", "clanker", "trash", "useless", "scraps"]
+BOO_TOMATO = "https://klipy.com/gifs/boo-tomato-1"
 
 DEFAULT_CONFIG: dict = {
     "ServerID" : 0,

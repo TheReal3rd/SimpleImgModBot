@@ -194,3 +194,6 @@ def hasRole(member: discord.member, roleID: int) -> bool:
         if role.id == roleID:
             return True
     return False
+
+async def isBotMention(message: discord.message) -> bool:
+    return f"<@{globals.client.user.id}>" in message.content
