@@ -65,9 +65,9 @@ class BanImageView(discord.ui.View):
 
 class ConfirmView(discord.ui.View):
 
-    def __init__(self, msgID, pendingType: globals.PendingType, args={}):
+    def __init__(self, msgID: str, pendingType: globals.PendingType, args={}):
         super().__init__()
-        self.msgID = msgID
+        self.msgID = str(msgID)
         self.pendingType = pendingType
         self.args = args
 
@@ -83,9 +83,9 @@ class ConfirmView(discord.ui.View):
                     return
 
                 result = globals.pendingDatabaseManager.get("checks", messageID)
-                if result: 
+                if not result: 
                     await failureMessage(
-                        loggerMSG=f"Attempted image ban by {authorisedUser}", 
+                        loggerMSG=f"Attempted image ban by {authorisedUser} ", 
                         responseMSG="Failed to find the image ban request in pending database.", 
                         interaction=interaction
                     )
@@ -106,7 +106,6 @@ class ConfirmView(discord.ui.View):
                     logger.error("Ran into enternal error trying to delete offending message...")
 
                 deleteResult = globals.pendingDatabaseManager.deleteEntry("checks", messageID)
-                result = None
 
                 if not deleteResult["before"] > deleteResult["after"]:
                     responseMSG = "The pending database has failed to delete the entry."
@@ -117,14 +116,14 @@ class ConfirmView(discord.ui.View):
                 await interaction.message.delete()
 
                 if globals.configDict["SaveImages"]:
-                    imageManager.removeImage(pendingSHA256)
+                    globals.imageManager.removeImage(pendingSHA256)
 
             case globals.PendingType.USER_BAN: # USER BANS
                 if not await isInterationAdmin(interaction.user, loggerMSG="attempted to approve a ban but aren't administrator."):
                     return
 
                 result = globals.pendingDatabaseManager.get("bans", messageID)
-                if result == None:
+                if not result:
                     await failureMessage(
                         loggerMSG=f"Attempted user ban by {authorisedUser}", 
                         responseMSG="Failed to find the ban request in pending database.", 

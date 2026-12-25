@@ -184,6 +184,8 @@ class PendingDataManager():
                     "time": row[1],
                     "userID" : row[2]
                 }
+        
+        return {}
 
 
     def count(self, table) -> int:

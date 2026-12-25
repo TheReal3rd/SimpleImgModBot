@@ -240,7 +240,7 @@ async def handleImagePost(message: discord.message, imageSHA256:str, imageEmb, i
     confirmButtonView = BanImageView()
     msgID = await sendMessage(globals.SERVER_ID, globals.CHANNEL_ID, embed = embed, view = confirmButtonView)
 
-    pendingDatabaseManager.submitPending(Tables.CHECKS, {
+    success = pendingDatabaseManager.submitPending(Tables.CHECKS, dataDict = {
         "msgID" : msgID,
         "sha256" : imageSHA256,
         "embedding" : imageEmb,
@@ -249,13 +249,23 @@ async def handleImagePost(message: discord.message, imageSHA256:str, imageEmb, i
         "channelID" : message.channel.id,
         "userID" : message.author.id,
     })
+    if not success:
+        logger.error("There has been failure to submit a pending image ban within the database.")
+
+    print( f"\n\n{pendingDatabaseManager.fetchAll('checks')}\n\n")
+
     if globals.configDict["SaveImages"]:
         imageManager.saveImage(imageBytes, imageSHA256=imageSHA256)
 
 #Joke can be removed.
 async def sadClanker(message):
-    if await isBotMention(message) and strContains(message.content.lower(), globals.NEGATIVE_WORDS_LIST):
-        await message.channel.send(globals.BOO_TOMATO)
+    if await isBotMention(message):
+        msgContentCommon = message.content.lower()
+        if strContains(msgContentCommon, globals.NEGATIVE_WORDS_LIST):
+            await message.channel.send(globals.BOO_TOMATO)
+        elif strContains(msgContentCommon, globals.POSITIVE_WORDS_LIST):
+            await message.channel.send(globals.HAPPY_GIF)
+
 
 #TODO Move the image processing to a thread queue. Hmm harder then i thought... SQL DB need to be configured to handle multi threading...
 # + Add to config max thread count.
