@@ -35,7 +35,7 @@ IMG_EXTENSIONS: list[str] = [".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tiff", 
 CONFIG_PATH: str = "config.json"
 IMAGE_PATH: str = "working_images/"
 
-NEGATIVE_WORDS_LIST = ["bad", "trash", "useless", "scraps"]
+NEGATIVE_WORDS_LIST = ["bad", "trash", "useless", "scraps", "fuck you", "cunt", "bitch"]
 POSITIVE_WORDS_LIST = ["good", "well done", "great", "excellent"]
 BOO_TOMATO = "https://klipy.com/gifs/boo-tomato-1"
 HAPPY_GIF = "https://klipy.com/gifs/marcus-the-worm-marcus-worm-1"
